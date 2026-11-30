@@ -135,6 +135,7 @@
   .ak .badge{border:1.5px solid #000;border-radius:10px;padding:1px 8px}
   .ak .fuss{display:flex;justify-content:space-between;gap:12px;border-top:2px solid #000;padding-top:4px;font-size:10px}
   .ak .fuss span:last-child{text-align:right}
+  .ak .fuss span:first-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   .ak .cap{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
   .ak .klein{font-size:10px}
   .ak .main{flex:1;display:flex;gap:14px;min-height:0}
@@ -169,7 +170,14 @@
   {%- elsif kurseAlt -%}Kurse veraltet
   {%- elsif snapAlt -%}Depotstand veraltet ({{ S.stand | date: "%d.%m." }})
   {%- elsif wsFehlt != "" -%}NIO-Wochenschluss fehlt: {{ wsFehlt }}
-  {%- else -%}● = im Depot{% if ansicht == "handel" or ansicht == "tag" %} · ▯ steigt, ▮ fällt{% endif %}{% if ansicht == "handel" %}, gestrichelt = heute{% endif %}{%- endif -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- comment -%} Legende: immer an derselben Stelle (Fußzeile links), gleicher Aufbau in allen Ansichten {%- endcomment -%}
+{%- capture legende -%}
+  ● = im Depot
+  {%- if ansicht == "tag" or ansicht == "handel" %} · ▯ steigt · ▮ fällt{% endif -%}
+  {%- if ansicht == "handel" %} · gestrichelt = heute{% endif -%}
+  {%- if ansicht == "abend" %} · Balken = Tagesspanne · ○ = Schluss · | = Vortag{% endif -%}
 {%- endcapture -%}
 
 {%- comment -%}
@@ -362,7 +370,6 @@
         {%- else -%}<span></span>{%- endif -%}
       </div>
       {%- endfor -%}
-      <div class="klein">Balken = Tagesspanne · ○ Schluss · Strich = Vortag</div>
       {%- if ws -%}
       <div style="margin-top:auto;border-top:1px solid #000;padding-top:8px;font-size:12px;display:flex;flex-direction:column;gap:3px">
         {%- if tAktuell -%}
@@ -439,7 +446,6 @@
         <text x="{{ x | round: 1 }}" y="167" font-size="9" text-anchor="middle">{{ nw.kursDatum | date: "%d.%m." }}</text>
         {%- endif -%}
       </svg>
-      <div class="klein">Wochenschlüsse · ○ gestrichelt = vorläufig</div>
     </div>
     {%- endif -%}
   </div>
@@ -465,6 +471,8 @@
   </div>
   {%- endif -%}
 
-  <div class="fuss"><span>{{ fussLinks | strip }}</span><span>Kurse: FMP{% if M.standText %} · {{ M.standText }}{% endif %} · Training {{ A.standText | default: "–" }}</span></div>
+  {%- assign hinweisText = fussLinks | strip -%}
+  {%- if ansicht == "abend" and ws %}{% capture legende %}{{ legende }} · ○ gestrichelt = vorläufig{% endcapture %}{% endif -%}
+  <div class="fuss"><span>{% if hinweisText != "" %}<b>{{ hinweisText }}</b> · {% endif %}{{ legende | strip }}</span><span style="white-space:nowrap">Kurse {{ M.standText | default: "–" }} · Training {{ A.standText | default: "–" }}</span></div>
 {%- endif -%}
 </div>
