@@ -17,7 +17,8 @@ und GitHub Pages bleiben unberührt. raw.githubusercontent.com cacht bis zu
 
 ## Was drinsteht – und was nicht
 
-Nur öffentliche Kurse in US-Dollar von Financial Modeling Prep (FMP). **Keine**
+Nur öffentliche Kurse in US-Dollar von Financial Modeling Prep (FMP); Werte,
+die der FMP-Gratisplan sperrt (GRAB), kommen von Yahoo (`werte.<SYM>.quelle`). **Keine**
 Positionen, Stückzahlen, Beträge, Schwellen oder Termine. Regelmarken
 (NIO ↑ 6,32, BABA T1 …), ● und Fußzeilen wie „Z0 in 126 Tagen“ kommen aus
 `finance-data` (`rules.json`, `snapshot.json`, `weekly.json`, siehe dessen
@@ -42,6 +43,8 @@ hier ist ein FMP-Vergleichswert („vorläufig“).
 | `boerse.status`, `boerse.text` | Stand zum Zeitpunkt `stand`: `offen` \| `nachSchluss` (heute schon geschlossen) \| `geschlossen`; Text z. B. „US-Börse offen · bis 22:00“, „US-Börse geschlossen · öffnet Mo 30.11. 15:30“, „Thanksgiving · US-Börse geschlossen · öffnet morgen 15:30“ |
 | `boerse.letzte` | zuletzt abgeschlossene Sitzung (Aufbau wie unten) |
 | `boerse.sitzungen[]` | laufende und die nächsten Sitzungen (bis 5): `datum` (NY), `oeffnetUnix`, `schliesstUnix`, `oeffnetText`/`schliesstText` (Berlin, HH:MM), `tagText` (heute/morgen/„Mo 30.11.“, Stand `stand`), `verkuerzt`, `wochenschluss` (letzter Handelstag der Woche) |
+| `quelle` | „Financial Modeling Prep · GRAB: Yahoo“ (für die Fußzeile) |
+| `werte.<SYM>.quelle` | `"FMP"` \| `"Yahoo"` |
 | `werte.<SYM>.kurs`, `kursText` | letzter Kurs („2,57 $“) |
 | `vortag`, `vortagText`, `aenderungProz`, `aenderungText` | Vortagesschluss, Veränderung („+2,3 %“, „−1,2 %“) |
 | `tagHoch`, `tagTief` | Tagesspanne laut FMP |
@@ -101,6 +104,14 @@ bleibt richtig, auch wenn die Datei Tage alt ist.
   Aktivität im Repo ab. Dann unter Actions → markt wieder aktivieren.
 
 ## Gelernt
+
+- **FMP-Gratisplan sperrt einzelne Symbole** (30.11.2026, erster echter Lauf):
+  SPY, NIO, BABA gehen über `quote` und `historical-price-eod/full`, GRAB
+  liefert HTTP 402 „Premium Query Parameter … value set for 'symbol' is not
+  available under your current subscription“. GRAB kommt deshalb von Yahoo
+  (`query1.finance.yahoo.com/v8/finance/chart`, inoffiziell, ohne Key, ein Abruf
+  für Kerzen und Kurs). Liefert FMP für einen weiteren Wert 402, stellt das
+  Skript ihn ab dem nächsten Lauf selbst auf Yahoo um (`zustand.quelle`).
 
 - **Actions-Minuten gelten je Konto** (30.11.2026): Die 2.000 Freiminuten für
   private Repos teilen sich training-log-data und finance-data. Öffentliche

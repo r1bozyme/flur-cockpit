@@ -27,7 +27,7 @@ const WERTE = [
   { sym: "SPY", name: "S&P 500 ETF" },
   { sym: "NIO", name: "NIO" },
   { sym: "BABA", name: "Alibaba" },
-  { sym: "GRAB", name: "Grab" },
+  { sym: "GRAB", name: "Grab", quelle: "yahoo" },   // FMP-Gratisplan sperrt GRAB (402, 30.11.)
 ];
 const SLOTS = 21;               // Kerzen im Chart (ca. 1 Monat), feste Länge inkl. heute
 const QUOTE_ABSTAND_MIN = 10;   // nie öfter als alle 10 Min. je Wert
@@ -37,6 +37,7 @@ const MAX_ABRUFE_TAG = 150;     // eigene Obergrenze (FMP: 250 je Konto, das iPa
 const SITZUNGEN_VOR = 5;        // so viele kommende Sitzungen mitliefern
 const FMP = process.env.FMP_BASIS || "https://financialmodelingprep.com/stable";   // FMP_BASIS nur für Tests
 
+const YAHOO = process.env.YAHOO_BASIS || "https://query1.finance.yahoo.com/v8/finance/chart";   // YAHOO_BASIS nur für Tests
 const NYSE = JSON.parse(fs.readFileSync(path.join(__dirname, "nyse.json"), "utf8"));
 const VERKUERZT = new Set(NYSE.verkuerzt);
 
@@ -182,6 +183,39 @@ async function fmp(pfad, params) {
   } finally { clearTimeout(t); }
 }
 
+// ---- Yahoo (Ersatz für Werte, die der FMP-Gratisplan sperrt) ----
+// Inoffizielle, schlüsselfreie Schnittstelle. Ein Abruf liefert Tageskerzen und aktuellen Kurs.
+async function yahoo(sym, heuteNy) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(`${YAHOO}/${encodeURIComponent(sym)}?range=3mo&interval=1d`,
+      { signal: ctl.signal, headers: { "User-Agent": "Mozilla/5.0 (markt-bot)" } });
+    if (!r.ok) throw new Error(`yahoo ${sym}: HTTP ${r.status}`);
+    const res = (await r.json()).chart.result[0];
+    const m = res.meta, ts = res.timestamp || [], qq = res.indicators.quote[0];
+    const tage = ts.map((t, i) => ({ datum: ny(t * 1000).iso, o: qq.open[i], h: qq.high[i], l: qq.low[i], c: qq.close[i] }))
+      .filter(k => [k.o, k.h, k.l, k.c].every(v => typeof v === "number"));
+    const zeit = (m.regularMarketTime || 0) * 1000;
+    const sitzung = zeit ? ny(zeit).iso : null;
+    const kerzen = tage.filter(k => k.datum < heuteNy)
+      .map(k => ({ datum: k.datum, o: r4(k.o), h: r4(k.h), l: r4(k.l), c: r4(k.c) })).slice(-SLOTS);
+    const bar = tage.filter(k => k.datum === sitzung).pop();
+    const vor = tage.filter(k => sitzung && k.datum < sitzung).pop();
+    let q = null;
+    if (typeof m.regularMarketPrice === "number" && zeit) {
+      const vortag = vor ? vor.c : null;
+      q = {
+        kurs: r4(m.regularMarketPrice), vortag: r4(vortag), eroeffnung: r4(bar ? bar.o : null),
+        tagHoch: r4(m.regularMarketDayHigh ?? (bar && bar.h)), tagTief: r4(m.regularMarketDayLow ?? (bar && bar.l)),
+        aenderungProz: vortag ? r4((m.regularMarketPrice / vortag - 1) * 100) : null,
+        zeitUnix: Math.round(zeit / 1000), sitzung,
+      };
+    }
+    return { kerzen, q };
+  } finally { clearTimeout(t); }
+}
+
 // ---- Chart: Kerzen und Linie im Feld 0..1000 ----
 function chart(kerzen) {   // kerzen: [{datum,o,h,l,c,heute?}] alt -> neu, Länge <= SLOTS
   const n = SLOTS, leer = { tief: null, hoch: null, text: "–", dochte: "", hohl: "", voll: "", heuteDocht: "", heuteKoerper: "", heuteSteigt: null, linie: "", punkte: [] };
@@ -262,13 +296,32 @@ async function main() {
     let kerzen = Array.isArray(a.kerzen) ? a.kerzen.filter(k => k && k.datum) : [];
     let q = a.quote || null;   // {kurs, vortag, eroeffnung, tagHoch, tagTief, aenderung, zeitUnix, sitzung, abrufUnix}
 
+    z.quelle = z.quelle || {};
+    const quelle = z.quelle[w.sym] || w.quelle || "fmp";
+    const soll0 = sitzungVor(heuteNy);
+    const hatBis0 = kerzen.length ? kerzen[kerzen.length - 1].datum : null;
+    if (quelle === "yahoo") {
+      // ein Abruf für beides: wenn Kerzen fehlen oder ein Kurs fällig ist (gleiche Regeln wie unten)
+      const s0 = b._lauf || (b._letzte && jetzt - b._letzte.zu < NACHLAUF_MIN * 6e4 ? b._letzte : null);
+      const la = q && q.abrufUnix ? q.abrufUnix * 1000 : 0;
+      let faellig = !q || (soll0 && (!hatBis0 || hatBis0 < soll0) && jetzt - la > HIST_PAUSE_H * 36e5 / 4);
+      if (q && s0 && jetzt >= s0.auf - 5 * 6e4) faellig = faellig || (b._lauf ? jetzt - la >= QUOTE_ABSTAND_MIN * 6e4 : la < s0.zu + 6e4);
+      if (faellig) {
+        try {
+          const y = await yahoo(w.sym, heuteNy);
+          if (y.kerzen.length) kerzen = y.kerzen;
+          if (y.q) q = { ...y.q, abrufUnix: Math.round(jetzt / 1000) };
+        } catch (e) { fehler.push(e); }
+      }
+    }
+
     // 1) Tageskerzen: fehlt die zuletzt abgeschlossene Sitzung, Historie holen
     // Gilt erst ab Mitternacht New York: am Tag selbst kommt die Kerze aus dem Quote,
     // die Historie wird nur nach Datum < heute (NY) übernommen. Daher 1× morgens statt nach Schluss.
     const soll = sitzungVor(heuteNy);
     const hatBis = kerzen.length ? kerzen[kerzen.length - 1].datum : null;
     const versuch = z.histVersuch[w.sym] || 0;
-    if (soll && (!hatBis || hatBis < soll) && jetzt - versuch * 1000 > HIST_PAUSE_H * 36e5 && budget()) {
+    if (quelle === "fmp" && soll && (!hatBis || hatBis < soll) && jetzt - versuch * 1000 > HIST_PAUSE_H * 36e5 && budget()) {
       z.histVersuch[w.sym] = Math.round(jetzt / 1000);
       try {
         const j = await fmp("historical-price-eod/full", { symbol: w.sym, from: plusTage(heuteNy, -50), to: heuteNy });
@@ -276,7 +329,7 @@ async function main() {
           .map(r => ({ datum: r.date.slice(0, 10), o: r4(r.open), h: r4(r.high), l: r4(r.low), c: r4(r.close) }))
           .sort((x, y) => x.datum < y.datum ? -1 : 1);
         if (neu.length) kerzen = neu.slice(-SLOTS);
-      } catch (e) { fehler.push(e); }
+      } catch (e) { if (e.plan) z.quelle[w.sym] = "yahoo"; fehler.push(e); }
     }
     // Sitzung heute schon abgeschlossen und von FMP noch nicht in der Historie: bleibt „heute“-Kerze aus dem Quote
 
@@ -289,7 +342,7 @@ async function main() {
       if (b._lauf) holen = jetzt - letzterAbruf >= QUOTE_ABSTAND_MIN * 6e4;
       else holen = letzterAbruf < s.zu + 6e4;                                     // Schlusskurs noch nicht geholt
     }
-    if (holen && budget()) {
+    if (quelle === "fmp" && holen && budget()) {
       try {
         const j = await fmp("quote", { symbol: w.sym });
         const r = j[0];
@@ -300,7 +353,7 @@ async function main() {
           tagHoch: r4(r.dayHigh), tagTief: r4(r.dayLow), aenderungProz: r4(r.changePercentage),
           zeitUnix: Math.round(zeit / 1000), sitzung: ny(zeit).iso, abrufUnix: Math.round(jetzt / 1000),
         };
-      } catch (e) { fehler.push(e); }
+      } catch (e) { if (e.plan) z.quelle[w.sym] = "yahoo"; fehler.push(e); }   // gesperrter Wert: ab dem nächsten Lauf Yahoo
     }
 
     // 3) Kerzenreihe: abgeschlossene Tage + Kerze der Quote-Sitzung, falls noch nicht in der Historie
@@ -321,7 +374,7 @@ async function main() {
     const kurs = q ? q.kurs : (kerzen.length ? kerzen[kerzen.length - 1].c : null);
 
     werte[w.sym] = {
-      sym: w.sym, name: w.name,
+      sym: w.sym, name: w.name, quelle: quelle === "yahoo" ? "Yahoo" : "FMP",
       kurs, kursText: usd(kurs),
       vortag: q ? q.vortag : null, vortagText: usd(q ? q.vortag : null),
       aenderungProz: q ? q.aenderungProz : null, aenderungText: proz(q ? q.aenderungProz : null),
@@ -358,7 +411,8 @@ async function main() {
     stand: isoBerlin(jetzt),
     standUnix: Math.round(jetzt / 1000),
     standText: hhmm(jetzt),
-    quelle: "Financial Modeling Prep",
+    quelle: "Financial Modeling Prep" + (Object.values(werte).some(w => w.quelle === "Yahoo")
+      ? " · " + Object.values(werte).filter(w => w.quelle === "Yahoo").map(w => w.sym).join(", ") + ": Yahoo" : ""),
     hinweise: hinweise.slice(0, 2),
     boerse: { status: b.status, text: b.text, feiertag: b.feiertag, letzte: b.letzte, sitzungen: b.sitzungen, kalenderBis: b.kalenderBis },
     reihenfolge: WERTE.map(w => w.sym),
