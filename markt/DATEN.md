@@ -88,10 +88,11 @@ bleibt richtig, auch wenn die Datei Tage alt ist.
   dazu täglich 05:07 UTC.
 - FMP wird nur gefragt, wenn es etwas Neues gibt: im Handel je Wert ein Quote
   (höchstens alle 10 Min.), nach Schluss einmal der Schlusskurs, morgens einmal
-  die Tageskerzen des Vortags. Typisch 4 × 26 + 4 + 4 ≈ 112 Abrufe je
-  Handelstag, 0 am Wochenende (nur die Erstbefüllung holt einmal alles).
-- Eigene Obergrenze 150 je NY-Tag (`MAX_ABRUFE_TAG`), damit neben dem iPad
-  (ca. 110/Tag, gleicher Key?) Luft bleibt. Limit bei FMP: 250 je Konto.
+  die Tageskerzen des Vortags. Typisch 3 × 26 + 3 + 3 ≈ 84 FMP-Abrufe je
+  Handelstag (GRAB läuft über Yahoo), 0 am Wochenende (nur die Erstbefüllung
+  holt einmal alles).
+- Eigene Obergrenze 150 je NY-Tag (`MAX_ABRUFE_TAG`), Das iPad ruft
+  vorerst nicht ab (Stand 30.11.). Limit bei FMP: 250 je Konto.
 - Frische prüft der Leser selbst: im Handel ist `kursStandUnix` älter als
   45 Min. → „Kurse veraltet“ zeigen, nicht still den alten Wert.
 
