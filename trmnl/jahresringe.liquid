@@ -1,0 +1,21 @@
+{%- comment -%}
+  TRMNL-Plugin „Jahresringe“ (Private Plugin, Polling) – Layout „Full“, Nachtansicht 23–05 Uhr.
+  Stand 30.11.2026. Anleitung: trmnl/README.md.
+
+  Eine Polling-URL: Contents-API auf training-log-data/anzeige/ringe.png OHNE raw-Accept.
+  Die Antwort ist JSON, das Bild steht Base64-kodiert in `content` (GitHub bricht alle
+  60 Zeichen um, daher strip_newlines). Das PNG ist schon 800 × 480 und 1-Bit gerastert
+  (training-log-data/DATEN.md) und wird unverändert gezeigt; Stand steht im Bild.
+{%- endcomment -%}
+<style>
+  .jr{position:relative;width:800px;height:480px;background:#fff;overflow:hidden}
+  .jr img{display:block;width:800px;height:480px;image-rendering:pixelated}
+  .jr .leer{display:flex;align-items:center;justify-content:center;height:100%;font:600 18px Inter,system-ui,sans-serif;color:#000}
+</style>
+<div class="jr">
+{%- if content and encoding == "base64" -%}
+  <img src="data:image/png;base64,{{ content | strip_newlines }}" alt="Jahresringe">
+{%- else -%}
+  <div class="leer">Jahresringe nicht erreichbar</div>
+{%- endif -%}
+</div>

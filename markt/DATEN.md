@@ -10,7 +10,9 @@ Wer etwas Neues lernt, ergänzt es unten unter „Gelernt“.
 GET https://raw.githubusercontent.com/r1bozyme/flur-cockpit/markt/markt.json
 ```
 
-Ohne Token (öffentliches Repo). Die Datei liegt allein auf dem Branch `markt`,
+Ohne Token (öffentliches Repo). Das TRMNL-Plugin liest stattdessen über die Contents-API
+(`https://api.github.com/repos/r1bozyme/flur-cockpit/contents/markt.json?ref=markt`, raw-Accept,
+sein lesender Token), weil es alle Quellen mit denselben Headern abruft; siehe `trmnl/README.md`. Die Datei liegt allein auf dem Branch `markt`,
 der bei jeder Änderung durch einen einzigen neuen Commit ersetzt wird; `main`
 und GitHub Pages bleiben unberührt. raw.githubusercontent.com cacht bis zu
 5 Minuten.
@@ -109,3 +111,10 @@ bleibt richtig, auch wenn die Datei Tage alt ist.
   selbst getestet): Die heutige Kerze entsteht aus
   dem Quote (`open`, `dayHigh`, `dayLow`, `price`), abgeschlossene Tage aus
   `historical-price-eod/full`.
+- **TRMNL zeichnet nur bei geänderten Daten neu** (30.11.2026, laut TRMNL-Hilfe): Sind die
+  abgerufenen Daten gleich, bleibt das alte Bild stehen. Die Ansicht nach Uhrzeit wechselt
+  deshalb nur, weil das Plugin zusätzlich `api.github.com/rate_limit` abfragt (ändert sich bei
+  jedem Abruf, zählt nicht gegen das Limit). `stand` hier bleibt bewusst ohne Lauf-Zeitstempel.
+- **Ortszeit in Liquid** (30.11.2026): `"now" | date` rendert bei TRMNL in UTC. Berliner Zeit =
+  `"now" | date: "%s" | plus: trmnl.user.utc_offset`, danach `date`. Börsenzeiten trotzdem
+  nur über die Unix-Felder vergleichen.

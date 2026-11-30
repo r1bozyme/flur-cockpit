@@ -1,0 +1,41 @@
+{
+ "_hinweis": "Beispieldaten, erfunden.",
+ "nio": [
+  {
+   "datum": "2026-10-02",
+   "closeUsd": 3.3
+  },
+  {
+   "datum": "2026-10-09",
+   "closeUsd": 3.5
+  },
+  {
+   "datum": "2026-10-16",
+   "closeUsd": 3.4
+  },
+  {
+   "datum": "2026-10-23",
+   "closeUsd": 3.25
+  },
+  {
+   "datum": "2026-10-30",
+   "closeUsd": 3.2
+  },
+  {
+   "datum": "2026-11-06",
+   "closeUsd": 3.35
+  },
+  {
+   "datum": "2026-11-13",
+   "closeUsd": 2.95
+  },
+  {
+   "datum": "2026-11-20",
+   "closeUsd": 2.5
+  },
+  {
+   "datum": "2026-11-27",
+   "closeUsd": 2.8
+  }
+ ]
+}

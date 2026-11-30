@@ -1,0 +1,22 @@
+{
+ "_hinweis": "Beispieldaten, erfunden.",
+ "stand": "2026-11-27T22:22:07+01:00",
+ "fxUsdJeEur": 1.09,
+ "positionen": [
+  {
+   "name": "NIO",
+   "id": "XX0000000NIO",
+   "kursEur": 2.6
+  },
+  {
+   "name": "BABA",
+   "id": "XX000000BABA",
+   "kursEur": 80.0
+  },
+  {
+   "name": "GRAB",
+   "id": "XX000000GRAB",
+   "kursEur": 4.0
+  }
+ ]
+}

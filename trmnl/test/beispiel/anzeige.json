@@ -1,0 +1,114 @@
+{
+ "v": 1,
+ "datum": "2026-11-30",
+ "stand": "2026-11-30T14:25:14+01:00",
+ "standUnix": 1796045114,
+ "standText": "14:25",
+ "quellen": {},
+ "hinweise": [],
+ "reise": {
+  "aktiv": false,
+  "von": null,
+  "bis": null,
+  "text": ""
+ },
+ "einheit": {
+  "naechste": "legs",
+  "text": "Legs",
+  "zuletzt": "2026-11-28",
+  "zuletztText": "zuletzt Sa 28.11."
+ },
+ "readiness": {
+  "wert": 80,
+  "text": "80",
+  "datum": "2026-11-30",
+  "quelle": "oura",
+  "vorlaeufig": false
+ },
+ "schlaf": {
+  "min": 450,
+  "text": "7:30",
+  "datum": "2026-11-30",
+  "quelle": "oura",
+  "vorlaeufig": false
+ },
+ "woche": {
+  "ziel": 3,
+  "erledigt": 0,
+  "erreicht": false,
+  "text": "Ziel 3 · 0 erledigt",
+  "tage": [
+   {
+    "kurz": "Mo",
+    "datum": "2026-11-30",
+    "status": "heute",
+    "reise": false
+   },
+   {
+    "kurz": "Di",
+    "datum": "2026-12-01",
+    "status": "kommend",
+    "reise": false
+   },
+   {
+    "kurz": "Mi",
+    "datum": "2026-12-02",
+    "status": "kommend",
+    "reise": false
+   },
+   {
+    "kurz": "Do",
+    "datum": "2026-12-03",
+    "status": "kommend",
+    "reise": false
+   },
+   {
+    "kurz": "Fr",
+    "datum": "2026-12-04",
+    "status": "kommend",
+    "reise": false
+   },
+   {
+    "kurz": "Sa",
+    "datum": "2026-12-05",
+    "status": "kommend",
+    "reise": false
+   },
+   {
+    "kurz": "So",
+    "datum": "2026-12-06",
+    "status": "kommend",
+    "reise": false
+   }
+  ]
+ },
+ "protein": {
+  "datum": "2026-11-29",
+  "g": 170,
+  "ziel": 160,
+  "erreicht": true,
+  "vorlaeufig": false,
+  "geschaetzt": false,
+  "text": "Protein gestern 170 g ✓"
+ },
+ "einkauf": {
+  "samstag": "2026-12-05",
+  "titel": "Einkauf Sa 05.12.",
+  "leer": false,
+  "posten": [
+   {
+    "text": "10 Becher Skyr"
+   },
+   {
+    "text": "1 Beutel Müsli"
+   },
+   {
+    "text": "30 Stück Bananen"
+   }
+  ],
+  "weitere": 0,
+  "weitereText": "",
+  "online": [],
+  "onlineText": ""
+ }
+}
