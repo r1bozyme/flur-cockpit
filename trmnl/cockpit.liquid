@@ -16,6 +16,8 @@
   steht „nicht erreichbar“ bzw. „–“, nie ein alter Wert ohne Hinweis.
   Ansichten (Berlin): Nacht 23–05 · Morgen 05–09:30 · Tagsüber bis NYSE-Öffnung ·
   US-Handel Öffnung bis Schluss (Unix-Zeiten aus markt.json) · Abend Schluss bis 23.
+  Layout: .ak liegt fixed bei 0/0 mit 800 × 480, weil TRMNL das Markup in einen Rahmen mit
+  eigenem Innenabstand setzt (sonst ragt rechts etwas über den Rand).
   Zeit: "now" ist UTC; Ortszeit = + trmnl.user.utc_offset (Konto-Zeitzone Europe/Berlin).
 {%- endcomment -%}
 {%- assign A = IDX_0 -%}
@@ -123,7 +125,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  .ak{position:relative;width:800px;height:480px;box-sizing:border-box;padding:14px 18px 10px;background:#fff;color:#000;
+  .ak{position:fixed;top:0;left:0;z-index:10;width:800px;height:480px;box-sizing:border-box;padding:14px 18px 10px;background:#fff;color:#000;
       font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;overflow:hidden;-webkit-font-smoothing:none}
   .ak *{box-sizing:border-box}
   .ak .g{font-family:'Space Grotesk',Inter,sans-serif}
@@ -239,7 +241,7 @@
         <text x="{{ kB | divided_by: 2 }}" y="{{ kH | divided_by: 2 }}" font-size="12" text-anchor="middle">Kurs nicht erreichbar</text>
       {%- else -%}
         <text x="1" y="13" font-size="10">{{ w.spanne.text }}</text>
-        <svg x="0" y="18" width="{{ kB }}" height="{{ plotH }}" viewBox="0 0 1000 1000" preserveAspectRatio="none" style="overflow:visible">
+        <svg x="0" y="18" width="{{ kB | minus: 6 }}" height="{{ plotH }}" viewBox="0 0 1000 1000" preserveAspectRatio="none" style="overflow:visible">
           {%- if kerzen -%}
           <path d="{{ w.svg.dochte }}" stroke="#000" fill="none" stroke-width="1" vector-effect="non-scaling-stroke"/>
           <path d="{{ w.svg.hohl }}" fill="#fff" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/>
