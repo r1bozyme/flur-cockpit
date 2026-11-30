@@ -1,0 +1,13 @@
+{
+  "quelle": "NYSE-Kalender (nyse.com/markets/hours-calendars), wie NYSE_CLOSED/NYSE_EARLY in index.html. Vor Ende 2027 um 2028 ergänzen.",
+  "geschlossen": {
+    "2026-01-01": "Neujahr", "2026-01-19": "MLK Day", "2026-02-16": "Presidents Day", "2026-04-03": "Karfreitag",
+    "2026-05-25": "Memorial Day", "2026-06-19": "Juneteenth", "2026-07-03": "Independence Day", "2026-09-07": "Labor Day",
+    "2026-11-26": "Thanksgiving", "2026-12-25": "Weihnachten",
+    "2027-01-01": "Neujahr", "2027-01-18": "MLK Day", "2027-02-15": "Presidents Day", "2027-03-26": "Karfreitag",
+    "2027-05-31": "Memorial Day", "2027-06-18": "Juneteenth", "2027-07-05": "Independence Day", "2027-09-06": "Labor Day",
+    "2027-11-25": "Thanksgiving", "2027-12-24": "Weihnachten"
+  },
+  "verkuerzt": ["2026-11-27", "2026-12-24", "2027-11-26"],
+  "bisEinschliesslich": "2027-12-31"
+}

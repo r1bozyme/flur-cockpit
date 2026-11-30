@@ -1,0 +1,61 @@
+# Kurse fürs E-Ink-Display: markt/markt.js holt SPY, NIO, BABA, GRAB bei FMP und schiebt
+# markt.json auf den Branch „markt“ (ein einzelner Commit, wird jedes Mal ersetzt).
+# Eigener Branch, damit GitHub Pages (main) nicht bei jedem Lauf neu baut.
+#
+# Takt: werktags 13–21 Uhr UTC alle 15 Min. (deckt Sommer- und Winterzeit ab; das Skript
+# fragt FMP nur im Handel und einmal nach Schluss), dazu täglich 05:07 UTC für die
+# Tageskerzen des Vortags und den Börsenstatus. GitHub-Cron ist best effort (oft einige
+# Minuten spät); jeder Wert trägt seinen eigenen Zeitstempel.
+# Öffentliches Repo: Actions-Minuten kosten nichts (private Repos teilen sich 2.000/Monat).
+# Secret: FMP_KEY (Settings → Secrets and variables → Actions).
+name: markt
+
+on:
+  schedule:
+    - cron: "7,22,37,52 13-21 * * 1-5"
+    - cron: "7 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: markt
+  cancel-in-progress: false
+
+jobs:
+  markt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bisherigen Stand holen
+        run: |
+          if git fetch -q --depth=1 origin markt 2>/dev/null; then
+            git show FETCH_HEAD:markt.json > "$RUNNER_TEMP/alt.json" || echo '{}' > "$RUNNER_TEMP/alt.json"
+          else
+            echo '{}' > "$RUNNER_TEMP/alt.json"
+          fi
+
+      - name: Kurse
+        id: markt
+        run: node markt/markt.js "$RUNNER_TEMP/alt.json" "$RUNNER_TEMP/neu.json"
+        env:
+          FMP_KEY: ${{ secrets.FMP_KEY }}
+
+      - name: Auf Branch markt sichern
+        if: steps.markt.outputs.geaendert == '1'
+        run: |
+          git config user.name "markt-bot"
+          git config user.email "markt-bot@users.noreply.github.com"
+          git checkout -q --orphan markt-neu
+          git rm -rq --cached .
+          cp "$RUNNER_TEMP/neu.json" markt.json
+          git add markt.json
+          git commit -qm "markt: $(date -u +%FT%RZ)"
+          for i in 1 2 3; do git push -qf origin HEAD:markt && exit 0; sleep 5; done
+          exit 1

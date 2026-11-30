@@ -1,0 +1,111 @@
+# DATEN.md – markt.json (Kurse fürs E-Ink-Display)
+
+Stand: 30.11.2026, Format `v: 1`. Leser: TRMNL-Plugin im Arbeitszimmer.
+Schreiber: Workflow `markt` (`.github/workflows/markt.yml`, Logik `markt/markt.js`).
+Wer etwas Neues lernt, ergänzt es unten unter „Gelernt“.
+
+## Abruf
+
+```
+GET https://raw.githubusercontent.com/r1bozyme/flur-cockpit/markt/markt.json
+```
+
+Ohne Token (öffentliches Repo). Die Datei liegt allein auf dem Branch `markt`,
+der bei jeder Änderung durch einen einzigen neuen Commit ersetzt wird; `main`
+und GitHub Pages bleiben unberührt. raw.githubusercontent.com cacht bis zu
+5 Minuten.
+
+## Was drinsteht – und was nicht
+
+Nur öffentliche Kurse in US-Dollar von Financial Modeling Prep (FMP). **Keine**
+Positionen, Stückzahlen, Beträge, Schwellen oder Termine. Regelmarken
+(NIO ↑ 6,32, BABA T1 …), ● und Fußzeilen wie „Z0 in 126 Tagen“ kommen aus
+`finance-data` (`rules.json`, `snapshot.json`, `weekly.json`, siehe dessen
+DATEN.md). Der amtliche NIO-Wochenschluss steht nur in `weekly.json`; `woche`
+hier ist ein FMP-Vergleichswert („vorläufig“).
+
+## Grundregeln (wie anzeige.json)
+
+- Die Vorlage rechnet nichts: Texte kommen fertig (`…Text`, deutsches Format,
+  echtes Minuszeichen), daneben der Rohwert.
+- Alle Felder sind immer da: Zahl `null`, Text `"–"`, Pfad `""`.
+- Schlüssel ASCII/camelCase; Werte unter `werte.<SYM>` (SPY, NIO, BABA, GRAB),
+  Reihenfolge in `reihenfolge`.
+- Neue Felder ohne neue Version; inkompatibel nur mit höherem `v`.
+
+## Felder
+
+| Feld | Inhalt |
+|---|---|
+| `datum`, `stand`, `standUnix`, `standText` | Berliner Kalendertag und Zeitpunkt der letzten **inhaltlichen** Änderung (committet wird nur bei Änderung) |
+| `hinweise` | höchstens 2: „FMP-Tageslimit erreicht“, „FMP-Key ungültig oder fehlt“, „FMP: Abruf im Gratisplan gesperrt“, „Kurse zum Teil nicht erreichbar“, „Eigenes Abruflimit für heute erreicht“, „Börsenkalender läuft aus (nyse.json)“ |
+| `boerse.status`, `boerse.text` | Stand zum Zeitpunkt `stand`: `offen` \| `nachSchluss` (heute schon geschlossen) \| `geschlossen`; Text z. B. „US-Börse offen · bis 22:00“, „US-Börse geschlossen · öffnet Mo 30.11. 15:30“, „Thanksgiving · US-Börse geschlossen · öffnet morgen 15:30“ |
+| `boerse.letzte` | zuletzt abgeschlossene Sitzung (Aufbau wie unten) |
+| `boerse.sitzungen[]` | laufende und die nächsten Sitzungen (bis 5): `datum` (NY), `oeffnetUnix`, `schliesstUnix`, `oeffnetText`/`schliesstText` (Berlin, HH:MM), `tagText` (heute/morgen/„Mo 30.11.“, Stand `stand`), `verkuerzt`, `wochenschluss` (letzter Handelstag der Woche) |
+| `werte.<SYM>.kurs`, `kursText` | letzter Kurs („2,57 $“) |
+| `vortag`, `vortagText`, `aenderungProz`, `aenderungText` | Vortagesschluss, Veränderung („+2,3 %“, „−1,2 %“) |
+| `tagHoch`, `tagTief` | Tagesspanne laut FMP |
+| `kursDatum`, `kursDatumText` | NY-Handelstag des Kurses |
+| `kursStand`, `kursStandUnix`, `kursStandText` | Zeitpunkt des Kurses laut FMP (Berlin) |
+| `spanne` | `tief`, `hoch`, `text` („H 3,45 · T 2,41“) über alle Kerzen im Chart |
+| `svg` | Chart im Feld 1000 × 1000: `dochte`, `hohl` (steigt), `voll` (fällt), `heuteDocht`, `heuteKoerper`, `heuteSteigt` (laufender Tag, gestrichelt zeichnen), `linie` (geglättete Schlusskurse, Fritsch–Carlson) |
+| `kerzenAnzahl` | 1–21; Kerzen rechtsbündig, 21 feste Plätze |
+| `heute` | Kerze des Kurs-Tags aus dem Quote (`o`,`h`,`l`,`c`,`steigt`) oder `null`, sobald FMP den Tag als Tageskerze liefert |
+| `tagSpanne` | fürs Abendbild: `tief`/`hoch` = min/max aus Tagesspanne, Kurs und Vortag; `posKurs`, `posVortag` 0–1000 |
+| `woche` | Vergleich mit dem letzten Schluss der Vorwoche aus FMP: `vorDatum`, `vorClose`, `vorText` („20.11.: 2,45 $“), `aenderungProz`, `aenderungText` |
+| `kerzen[]`, `quote` | Rohdaten (abgeschlossene Tage, letzter Quote); dienen dem nächsten Lauf als Gedächtnis |
+| `zustand` | intern (Abrufzähler je NY-Tag, Historien-Versuche) |
+
+### Chart in der Vorlage
+
+```html
+<svg width="372" height="120" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+  <path d="{{ w.svg.dochte }}" stroke="black" vector-effect="non-scaling-stroke"/>
+  <path d="{{ w.svg.hohl }}" fill="white" stroke="black" vector-effect="non-scaling-stroke"/>
+  <path d="{{ w.svg.voll }}" fill="black" stroke="black" vector-effect="non-scaling-stroke"/>
+  <path d="{{ w.svg.heuteDocht }}" stroke="black" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>
+  <path d="{{ w.svg.heuteKoerper }}" fill="{% if w.svg.heuteSteigt %}white{% else %}black{% endif %}"
+        stroke="black" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>
+</svg>
+```
+
+Linie statt Kerzen: ein `<path d="{{ w.svg.linie }}" fill="none" …>`. y = 0 ist oben
+(`spanne.hoch`), y = 1000 unten (`spanne.tief`).
+
+### Börsenstatus live
+
+`boerse.text` gilt zum Zeitpunkt `stand`. Für die Ansicht nach Uhrzeit die
+Unix-Zeiten vergleichen (`'now' | date: '%s'`) mit `sitzungen[0].oeffnetUnix`
+und `schliesstUnix`: davor geschlossen, dazwischen offen, danach Abend. Das
+bleibt richtig, auch wenn die Datei Tage alt ist.
+
+## Takt und Budget
+
+- Werktags 13–21 Uhr UTC alle 15 Min. (GitHub-Cron, oft ein paar Minuten spät),
+  dazu täglich 05:07 UTC.
+- FMP wird nur gefragt, wenn es etwas Neues gibt: im Handel je Wert ein Quote
+  (höchstens alle 10 Min.), nach Schluss einmal der Schlusskurs, morgens einmal
+  die Tageskerzen des Vortags. Typisch 4 × 26 + 4 + 4 ≈ 112 Abrufe je
+  Handelstag, 0 am Wochenende (nur die Erstbefüllung holt einmal alles).
+- Eigene Obergrenze 150 je NY-Tag (`MAX_ABRUFE_TAG`), damit neben dem iPad
+  (ca. 110/Tag, gleicher Key?) Luft bleibt. Limit bei FMP: 250 je Konto.
+- Frische prüft der Leser selbst: im Handel ist `kursStandUnix` älter als
+  45 Min. → „Kurse veraltet“ zeigen, nicht still den alten Wert.
+
+## Wartung
+
+- `markt/nyse.json`: Feiertage und verkürzte Tage bis Ende 2027. 2028 bis
+  01.12.2027 ergänzen (gleichzeitig `NYSE_CLOSED`/`NYSE_EARLY` in `index.html`,
+  solange das iPad läuft).
+- Öffentliche Repos: GitHub schaltet geplante Workflows nach 60 Tagen ohne
+  Aktivität im Repo ab. Dann unter Actions → markt wieder aktivieren.
+
+## Gelernt
+
+- **Actions-Minuten gelten je Konto** (30.11.2026): Die 2.000 Freiminuten für
+  private Repos teilen sich training-log-data und finance-data. Öffentliche
+  Repos kosten nichts – deshalb liegt die Kurs-Action hier.
+- **Ohne Intraday-Endpunkt** (Gratisplan, laut Preisseite nur Tagesdaten; nicht
+  selbst getestet): Die heutige Kerze entsteht aus
+  dem Quote (`open`, `dayHigh`, `dayLow`, `price`), abgeschlossene Tage aus
+  `historical-price-eod/full`.
