@@ -1,0 +1,45 @@
+{
+ "_hinweis": "Beispieldaten für die Vorschau, erfunden. Echte Werte nur in finance-data.",
+ "nio": {
+  "isin": "XX0000000NIO",
+  "upsideUsd": 3.2,
+  "stufe0": {
+   "z0Datum": "2027-03-31",
+   "z0Festgelegt": "2026-11-04"
+  },
+  "stufen": [
+   {
+    "name": "Stufe 1",
+    "eur": 7
+   }
+  ]
+ },
+ "baba": {
+  "isin": "XX000000BABA",
+  "stufen": [
+   {
+    "name": "T1",
+    "eur": 95
+   },
+   {
+    "name": "T2",
+    "eur": 120
+   }
+  ]
+ },
+ "grab": {
+  "isin": "XX000000GRAB"
+ },
+ "termine": [
+  {
+   "name": "GRAB Prüfung Zahlen",
+   "datum": "2027-03-01",
+   "art": "pruefung"
+  },
+  {
+   "name": "NIO Z0 Termin",
+   "datum": "2027-03-31",
+   "art": "backstop"
+  }
+ ]
+}
