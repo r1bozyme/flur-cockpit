@@ -86,8 +86,11 @@ bleibt richtig, auch wenn die Datei Tage alt ist.
 
 ## Takt und Budget
 
-- Werktags 13–21 Uhr UTC alle 15 Min. (GitHub-Cron, oft ein paar Minuten spät),
-  dazu täglich 05:07 UTC.
+- **Auslöser:** cron-job.org ruft werktags 14–22 Uhr Berlin alle 15 Min.
+  `workflow_dispatch` auf (POST `…/actions/workflows/markt.yml/dispatches`,
+  Body `{"ref":"main"}`, Fine-grained Token nur für flur-cockpit mit
+  „Actions: Read and write“, liegt nur bei cron-job.org). Der GitHub-Cron
+  (werktags 13–21 Uhr UTC, täglich 05:07 UTC) ist nur Reserve.
 - FMP wird nur gefragt, wenn es etwas Neues gibt: im Handel je Wert ein Quote
   (höchstens alle 10 Min.), nach Schluss einmal der Schlusskurs, morgens einmal
   die Tageskerzen des Vortags. Typisch 3 × 26 + 3 + 3 ≈ 84 FMP-Abrufe je
@@ -107,6 +110,10 @@ bleibt richtig, auch wenn die Datei Tage alt ist.
   Aktivität im Repo ab. Dann unter Actions → markt wieder aktivieren.
 
 ## Gelernt
+
+- **GitHub-Cron reicht nicht** (01.12.2026): Von 36 geplanten Läufen am
+  ersten Handelstag lief einer, gut 4 h zu spät; das Display zeigte „Kurse
+  09:56 · veraltet“. Wie in training-log-data übernimmt cron-job.org den Takt.
 
 - **FMP-Gratisplan sperrt einzelne Symbole** (30.11.2026, erster echter Lauf):
   SPY, NIO, BABA gehen über `quote` und `historical-price-eod/full`, GRAB

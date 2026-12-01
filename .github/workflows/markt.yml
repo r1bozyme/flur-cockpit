@@ -2,10 +2,10 @@
 # markt.json auf den Branch „markt“ (ein einzelner Commit, wird jedes Mal ersetzt).
 # Eigener Branch, damit GitHub Pages (main) nicht bei jedem Lauf neu baut.
 #
-# Takt: werktags 13–21 Uhr UTC alle 15 Min. (deckt Sommer- und Winterzeit ab; das Skript
-# fragt FMP nur im Handel und einmal nach Schluss), dazu täglich 05:07 UTC für die
-# Tageskerzen des Vortags und den Börsenstatus. GitHub-Cron ist best effort (oft einige
-# Minuten spät); jeder Wert trägt seinen eigenen Zeitstempel.
+# Takt (seit 01.12.): verlässlich über cron-job.org (workflow_dispatch), werktags 14–22 Uhr
+# Berlin alle 15 Min. Der GitHub-Cron unten bleibt nur als Reserve: am 01.12. lief von
+# 36 geplanten Läufen genau einer (4 h zu spät). Das Skript fragt FMP nur im Handel und
+# einmal nach Schluss; zusätzliche Läufe kosten keine Abrufe.
 # Öffentliches Repo: Actions-Minuten kosten nichts (private Repos teilen sich 2.000/Monat).
 # Secret: FMP_KEY (Settings → Secrets and variables → Actions).
 name: markt
