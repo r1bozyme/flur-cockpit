@@ -137,3 +137,8 @@ bleibt richtig, auch wenn die Datei Tage alt ist.
 - **Ortszeit in Liquid** (30.11.2026): `"now" | date` rendert bei TRMNL in UTC. Berliner Zeit =
   `"now" | date: "%s" | plus: trmnl.user.utc_offset`, danach `date`. Börsenzeiten trotzdem
   nur über die Unix-Felder vergleichen.
+- **TRMNL-Markup nicht zu lang** (02.12.2026): Die Vorlage mit 36 KB meldete
+  beim Einfügen „Liquid syntax error: Tag '{%' was not properly terminated“,
+  obwohl sie lokal sauber parst; 35 KB gingen vorher noch. Vermutlich kürzt
+  TRMNL lange Markups. Darum wird `trmnl/einfuegen/cockpit.liquid` (ohne
+  Kommentare, unter 30 KB, `trmnl/kompakt.py`) eingefügt, nicht die Quelle.

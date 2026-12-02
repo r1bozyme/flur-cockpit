@@ -4,7 +4,7 @@ Zwei private Plugins (Strategie **Polling**) für das TRMNL OG (800 × 480, s/w)
 
 | Plugin | Vorlage | Zeigt | Playlist |
 |---|---|---|---|
-| **Arbeitszimmer** | `cockpit.liquid` | Kurse SPY/NIO/BABA/GRAB + Training, Ansicht nach Uhrzeit | 05:00–23:00 |
+| **Arbeitszimmer** | `einfuegen/cockpit.liquid` | Kurse SPY/NIO/BABA/GRAB + Training, Ansicht nach Uhrzeit | 05:00–23:00 |
 | **Jahresringe** | `jahresringe.liquid` | Bild `anzeige/ringe.png` aus training-log-data | 23:00–05:00 |
 
 Zwei Plugins, weil der `Accept`-Header für alle URLs eines Plugins gilt: Das Cockpit liest
@@ -69,8 +69,14 @@ Plugins → Private Plugin → neu:
   ```
 
 - **Refresh:** alle 15 Minuten
-- **Markup → Full:** Inhalt von `trmnl/cockpit.liquid` einfügen, speichern.
+- **Markup → Full:** alten Inhalt komplett löschen, dann den Inhalt von
+  **`trmnl/einfuegen/cockpit.liquid`** einfügen, speichern.
   (Half/Quadrant bleiben leer; das Plugin ist nur für den Vollbildeinsatz.)
+
+  `trmnl/cockpit.liquid` ist die kommentierte Quelle zum Bearbeiten. TRMNL nimmt so lange
+  Vorlagen nicht vollständig an (36 KB brach mit „Tag '{%' was not properly terminated“ ab).
+  Die Einfüge-Fassung ist dieselbe Vorlage ohne Kommentare und Einrückung (unter 30 KB),
+  erzeugt mit `python3 trmnl/kompakt.py`.
 
 Die letzte URL (`rate_limit`) ist ein Taktgeber: TRMNL zeichnet nur neu, wenn sich die
 abgerufenen Daten ändern. `rate_limit` ändert sich bei jedem Abruf, so wechselt die Ansicht
@@ -113,6 +119,10 @@ data-URI (lokal in Chromium klappt es). Dann bitte melden; Ausweg wäre eine kle
 gem install liquid
 node trmnl/test/vorschau.js      # Screenshots aller Ansichten nach trmnl/test/ausgabe/
 ```
+
+`vorschau.js` erzeugt vorher `einfuegen/cockpit.liquid` neu und bricht ab, wenn deren HTML von
+der Quelle abweicht oder sie 30 KB erreicht. Nach jeder Änderung an `cockpit.liquid` also
+einmal laufen lassen und beide Dateien committen.
 
 Die Beispieldaten in `trmnl/test/beispiel/` sind erfunden (Aufbau wie die echten Dateien);
 `markt.json` ist ein echter Stand vom 30.11.2026 (öffentliche Kurse).
