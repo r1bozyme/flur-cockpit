@@ -1,8 +1,9 @@
 {%- comment -%}
   TRMNL-Plugin „Arbeitszimmer“ (Private Plugin, Polling) – Vorlage für das Layout „Full“.
   Stand 30.11.2026. Anleitung zum Eintragen: trmnl/README.md.
-  Das ist die Quelle. Bei TRMNL wird trmnl/einfuegen/cockpit.liquid eingefügt (ohne Kommentare,
-  unter 30 KB, erzeugt mit python3 trmnl/kompakt.py), weil TRMNL längere Vorlagen abschneidet.
+  Das ist die Quelle. Bei TRMNL werden trmnl/einfuegen/1-shared.liquid (Markup Shared) und
+  2-full.liquid (Markup Full) eingefügt, erzeugt mit python3 trmnl/kompakt.py (ohne Kommentare,
+  geteilt vor <div class="ak">), weil die Vorlage am Stück nicht vollständig ankam.
 
   Polling-URLs (Reihenfolge = IDX_0 … IDX_5, nicht umstellen):
     IDX_0  training-log-data/anzeige.json   Training (Format: training-log-data/DATEN.md)

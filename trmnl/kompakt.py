@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
-"""Erzeugt aus trmnl/cockpit.liquid (Quelle mit Kommentaren) die Einfüge-Fassung
-trmnl/einfuegen/cockpit.liquid für TRMNL (Markup → Full).
+"""Erzeugt aus trmnl/cockpit.liquid (Quelle mit Kommentaren) die Einfüge-Fassung für
+TRMNL in zwei Teilen:
 
-Warum: TRMNL nimmt lange Vorlagen nicht vollständig an (PR #7 mit 36 KB brach mit
-„Tag '{%' was not properly terminated“ ab, 35 KB ging noch). Die Einfüge-Fassung ist
-dieselbe Vorlage ohne Kommentare, Einrückung und überflüssige Leerzeichen und muss
-unter GRENZE Bytes bleiben. Inhaltlich identisch: test/vorschau.js rendert beide und
-vergleicht das HTML.
+  trmnl/einfuegen/1-shared.liquid  -> Markup „Shared“ (Berechnungen, Styles, Bausteine)
+  trmnl/einfuegen/2-full.liquid    -> Markup „Full“ (Seite)
 
-Aufruf: python3 trmnl/kompakt.py   (nach jeder Änderung an cockpit.liquid)
+Warum: Die Vorlage am Stück kam bei TRMNL nicht vollständig an (36 KB: „Tag '{%' was not
+properly terminated“, 28,6 KB kompakt: „'if' tag was never closed“), obwohl sie lokal mit
+Liquid 4.0, 5.4, 5.5 und 5.14 sauber parst. TRMNL setzt „Shared“ vor jedes Layout, die
+Teile ergeben zusammen genau die Vorlage (ohne Kommentare, Einrückung, überflüssige
+Leerzeichen). Jeder Teil endet mit einer Kontrollzeile (HTML-Kommentar), an der man sieht,
+dass alles eingefügt wurde.
+
+Aufruf: python3 trmnl/kompakt.py   (test/vorschau.js ruft es selbst auf und prüft,
+dass beide Teile zusammen dasselbe HTML liefern wie die Quelle)
 """
 import re, sys, pathlib
 
-GRENZE = 30000
+GRENZE = 16000            # Bytes je Teil
+TRENNER = '<div class="ak">'
 T = pathlib.Path(__file__).parent
-QUELLE, ZIEL = T / "cockpit.liquid", T / "einfuegen" / "cockpit.liquid"
+QUELLE, ZIEL = T / "cockpit.liquid", T / "einfuegen"
+TEILE = ("1-shared.liquid", "2-full.liquid")
 
 
 def kompakt(s):
@@ -43,16 +50,21 @@ def _tag(m):
 
 
 def main():
-    s = QUELLE.read_text(encoding="utf-8")
-    k = kompakt(s)
+    k = kompakt(QUELLE.read_text(encoding="utf-8"))
     if k.count("{%") != k.count("%}") or k.count("{{") != k.count("}}"):
         sys.exit("Fehler: Tag-Klammern passen nicht zusammen")
-    n = len(k.encode("utf-8"))
-    if n >= GRENZE:
-        sys.exit(f"Fehler: Einfüge-Fassung hat {n} Bytes, Grenze {GRENZE}")
-    ZIEL.parent.mkdir(exist_ok=True)
-    ZIEL.write_text(k, encoding="utf-8")
-    print(f"{ZIEL.relative_to(T.parent)}: {n} Bytes (Quelle {len(s.encode('utf-8'))})")
+    if k.count(TRENNER) != 1:
+        sys.exit("Fehler: Trennstelle nicht eindeutig")
+    i = k.index(TRENNER)
+    teile = [k[:i].rstrip("\n") + "\n<!-- Ende Teil 1 (Shared) -->\n",
+             k[i:].rstrip("\n") + "\n<!-- Ende Teil 2 (Full) -->\n"]
+    ZIEL.mkdir(exist_ok=True)
+    for name, t in zip(TEILE, teile):
+        n = len(t.encode("utf-8"))
+        if n >= GRENZE:
+            sys.exit(f"Fehler: {name} hat {n} Bytes, Grenze {GRENZE}")
+        (ZIEL / name).write_text(t, encoding="utf-8")
+        print(f"einfuegen/{name}: {n} Bytes")
 
 
 if __name__ == "__main__":

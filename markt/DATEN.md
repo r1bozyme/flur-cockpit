@@ -138,7 +138,9 @@ bleibt richtig, auch wenn die Datei Tage alt ist.
   `"now" | date: "%s" | plus: trmnl.user.utc_offset`, danach `date`. Börsenzeiten trotzdem
   nur über die Unix-Felder vergleichen.
 - **TRMNL-Markup nicht zu lang** (02.12.2026): Die Vorlage mit 36 KB meldete
-  beim Einfügen „Liquid syntax error: Tag '{%' was not properly terminated“,
-  obwohl sie lokal sauber parst; 35 KB gingen vorher noch. Vermutlich kürzt
-  TRMNL lange Markups. Darum wird `trmnl/einfuegen/cockpit.liquid` (ohne
-  Kommentare, unter 30 KB, `trmnl/kompakt.py`) eingefügt, nicht die Quelle.
+  beim Einfügen „Tag '{%' was not properly terminated“, kompakt mit 28,6 KB
+  „'if' tag was never closed“, obwohl sie lokal mit Liquid 4.0 bis 5.14
+  sauber parst; 35 KB gingen vorher noch. Lange Markups kommen also nicht
+  vollständig an (Feld oder Zwischenablage am Handy). Darum zwei Teile je
+  unter 16 KB in „Shared“ und „Full“ (`trmnl/kompakt.py`), jeder mit einer
+  Kontrollzeile am Ende.
