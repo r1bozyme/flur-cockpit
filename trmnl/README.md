@@ -4,7 +4,7 @@ Zwei private Plugins (Strategie **Polling**) für das TRMNL OG (800 × 480, s/w)
 
 | Plugin | Vorlage | Zeigt | Playlist |
 |---|---|---|---|
-| **Arbeitszimmer** | `cockpit.liquid` | Kurse SPY/NIO/BABA/GRAB + Training, Ansicht nach Uhrzeit | 05:00–23:00 |
+| **Arbeitszimmer** | `einfuegen/1-shared.liquid` + `2-full.liquid` | Kurse SPY/NIO/BABA/GRAB + Training, Ansicht nach Uhrzeit | 05:00–23:00 |
 | **Jahresringe** | `jahresringe.liquid` | Bild `anzeige/ringe.png` aus training-log-data | 23:00–05:00 |
 
 Zwei Plugins, weil der `Accept`-Header für alle URLs eines Plugins gilt: Das Cockpit liest
@@ -69,8 +69,18 @@ Plugins → Private Plugin → neu:
   ```
 
 - **Refresh:** alle 15 Minuten
-- **Markup → Full:** Inhalt von `trmnl/cockpit.liquid` einfügen, speichern.
-  (Half/Quadrant bleiben leer; das Plugin ist nur für den Vollbildeinsatz.)
+- **Markup** in zwei Feldern, jeweils alten Inhalt komplett löschen, dann einfügen:
+  - **Shared:** Inhalt von **`trmnl/einfuegen/1-shared.liquid`**
+  - **Full:** Inhalt von **`trmnl/einfuegen/2-full.liquid`**
+
+  Kontrolle: Die letzte Zeile im Feld muss `<!-- Ende Teil 1 (Shared) -->` bzw.
+  `<!-- Ende Teil 2 (Full) -->` sein, sonst wurde nicht alles eingefügt. Speichern, dann
+  „Status zurücksetzen“. Half/Quadrant bleiben leer (nur Vollbild).
+
+  `trmnl/cockpit.liquid` ist die kommentierte Quelle zum Bearbeiten. Am Stück kam die
+  Vorlage bei TRMNL nicht vollständig an (36 KB und auch 28,6 KB kompakt), obwohl sie lokal
+  sauber parst. TRMNL setzt „Shared“ vor jedes Layout, die beiden Teile (je unter 16 KB,
+  ohne Kommentare) ergeben zusammen genau die Vorlage. Erzeugt mit `python3 trmnl/kompakt.py`.
 
 Die letzte URL (`rate_limit`) ist ein Taktgeber: TRMNL zeichnet nur neu, wenn sich die
 abgerufenen Daten ändern. `rate_limit` ändert sich bei jedem Abruf, so wechselt die Ansicht
@@ -113,6 +123,10 @@ data-URI (lokal in Chromium klappt es). Dann bitte melden; Ausweg wäre eine kle
 gem install liquid
 node trmnl/test/vorschau.js      # Screenshots aller Ansichten nach trmnl/test/ausgabe/
 ```
+
+`vorschau.js` erzeugt vorher die beiden Teile in `einfuegen/` neu und bricht ab, wenn sie
+zusammen anderes HTML liefern als die Quelle oder ein Teil 16 KB erreicht. Nach jeder Änderung
+an `cockpit.liquid` also einmal laufen lassen und alles committen.
 
 Die Beispieldaten in `trmnl/test/beispiel/` sind erfunden (Aufbau wie die echten Dateien);
 `markt.json` ist ein echter Stand vom 30.11.2026 (öffentliche Kurse).
