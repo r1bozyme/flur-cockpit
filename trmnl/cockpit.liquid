@@ -83,6 +83,18 @@
 
 {%- comment -%} ---------- Training ---------- {%- endcomment -%}
 {%- assign tAktuell = false -%}{%- if A.datum == heute -%}{%- assign tAktuell = true -%}{%- endif -%}
+{%- comment -%}
+  Lean Bulk (Abendansicht): aus anzeige.json → review (training-log-data/DATEN.md). Gäste sehen das
+  Display: Standard nur die Lage („über/im/unter Ziel“), keine kg- oder kcal-Werte. leanBulkWerte = true
+  zeigt zusätzlich Rate, Korridor und Ziel-kcal (nie Ø-Gewicht oder InBody).
+{%- endcomment -%}
+{%- assign leanBulkWerte = false -%}
+{%- assign leanBulk = "" -%}
+{%- if A.review and A.review.rate and A.review.rate.lageText -%}
+  {%- capture leanBulk -%}Lean Bulk: Zunahme {{ A.review.rate.lageText }}
+    {%- if leanBulkWerte %} · {{ A.review.rate.text }} ({{ A.review.rate.korridorText }}){% if A.review.ziel %} · {{ A.review.ziel.text }}{% endif %}{% endif -%}
+  {%- endcapture -%}
+{%- endif -%}
 {%- capture tVeraltet -%}{% if A.datum %}Trainingsdaten vom {{ A.datum | date: "%d.%m." }}{% else %}Trainingsdaten nicht erreichbar{% endif %}{%- endcapture -%}
 
 {%- comment -%} ---------- Regeln: Z0 aktiv?, Termine je Wert, Wochenschluss-Lücken ---------- {%- endcomment -%}
@@ -375,6 +387,7 @@
         {%- if tAktuell -%}
         <div><span class="cap" style="font-size:10px">Training</span>&nbsp; {{ A.woche.text }}</div>
         <div>Nächste: {{ A.einheit.text }} · {{ A.protein.text }}</div>
+        {%- if leanBulk != "" -%}<div>{{ leanBulk }}</div>{%- endif -%}
         {%- else -%}<div><span class="cap" style="font-size:10px">Training</span>&nbsp; {{ tVeraltet }}</div>{%- endif -%}
       </div>
       {%- endif -%}
@@ -388,6 +401,7 @@
       {%- if tAktuell -%}
       <div style="border-top:1px solid #000;padding-top:8px"><div class="klein" style="margin-bottom:5px">Diese Woche</div>{{ wocheHtml }}<div style="font-size:12px;margin-top:6px">{{ A.woche.text }}</div></div>
       <div style="font-size:13px">{{ A.protein.text }}</div>
+      {%- if leanBulk != "" -%}<div style="font-size:13px">{{ leanBulk }}</div>{%- endif -%}
       {%- if A.einkauf and A.einkauf.leer != true -%}
       <div style="border-top:1px solid #000;padding-top:8px;margin-top:auto"><div class="cap" style="margin-bottom:4px">{{ A.einkauf.titel }}</div>
         <div style="font-size:12px;line-height:1.5">{% for p in A.einkauf.posten %}{{ p.text }}{% unless forloop.last %} · {% endunless %}{% endfor %}</div>

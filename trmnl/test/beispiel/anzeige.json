@@ -110,5 +110,25 @@
   "weitereText": "",
   "online": [],
   "onlineText": ""
+ },
+ "review": {
+  "stand": "2026-11-30T10:00:00+01:00",
+  "rate": {
+   "kgWo": 0.2,
+   "se": 0.1,
+   "n": 5,
+   "ab": "2026-11-15",
+   "lage": "im",
+   "text": "+0,20 kg/Wo",
+   "korridorText": "Ziel 0,10–0,25",
+   "lageText": "im Ziel"
+  },
+  "gewicht": null,
+  "erhaltung": null,
+  "ziel": {
+   "kcal": 3000,
+   "text": "3.000 kcal"
+  },
+  "inbody": null
  }
 }
