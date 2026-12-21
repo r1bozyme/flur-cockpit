@@ -86,11 +86,14 @@ bleibt richtig, auch wenn die Datei Tage alt ist.
 
 ## Takt und Budget
 
-- **Auslöser:** cron-job.org ruft werktags 14–22 Uhr Berlin alle 15 Min.
-  `workflow_dispatch` auf (POST `…/actions/workflows/markt.yml/dispatches`,
-  Body `{"ref":"main"}`, Fine-grained Token nur für flur-cockpit mit
-  „Actions: Read and write“, liegt nur bei cron-job.org). Der GitHub-Cron
-  (werktags 13–21 Uhr UTC, täglich 05:07 UTC) ist nur Reserve.
+- **Auslöser:** Seit 14.12.2026 ruft der Heimserver heraklit per Cron
+  (`skripte/takt-ausloeser markt` im Repo heimserver) werktags 14–22 Uhr
+  Berlin alle 15 Min. und täglich 06:07 `workflow_dispatch` auf (POST
+  `…/actions/workflows/markt.yml/dispatches`, Body `{"ref":"main"}`,
+  Fine-grained Token mit „Actions: Read and write“, liegt nur auf heraklit).
+  Einen GitHub-Cron gibt es nicht mehr (21.12. entfernt), cron-job.org ist
+  abgeschaltet. Fällt heraklit aus, bleibt markt.json stehen; das meldet die
+  Datenfrische-Prüfung (Uptime Kuma) und der Leser zeigt „veraltet“.
 - FMP wird nur gefragt, wenn es etwas Neues gibt: im Handel je Wert ein Quote
   (höchstens alle 10 Min.), nach Schluss einmal der Schlusskurs, morgens einmal
   die Tageskerzen des Vortags. Typisch 3 × 26 + 3 + 3 ≈ 84 FMP-Abrufe je
@@ -106,14 +109,13 @@ bleibt richtig, auch wenn die Datei Tage alt ist.
 - `markt/nyse.json`: Feiertage und verkürzte Tage bis Ende 2027. 2028 bis
   01.12.2027 ergänzen (gleichzeitig `NYSE_CLOSED`/`NYSE_EARLY` in `index.html`,
   solange das iPad läuft).
-- Öffentliche Repos: GitHub schaltet geplante Workflows nach 60 Tagen ohne
-  Aktivität im Repo ab. Dann unter Actions → markt wieder aktivieren.
 
 ## Gelernt
 
 - **GitHub-Cron reicht nicht** (01.12.2026): Von 36 geplanten Läufen am
   ersten Handelstag lief einer, gut 4 h zu spät; das Display zeigte „Kurse
-  09:56 · veraltet“. Wie in training-log-data übernimmt cron-job.org den Takt.
+  09:56 · veraltet“. Takt deshalb von außen per `workflow_dispatch`
+  (01.12. cron-job.org, seit 14.12. Heimserver heraklit).
 
 - **FMP-Gratisplan sperrt einzelne Symbole** (30.11.2026, erster echter Lauf):
   SPY, NIO, BABA gehen über `quote` und `historical-price-eod/full`, GRAB
